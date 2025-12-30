@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Primary: Academic Blue (#1F3A5F) */
+    --primary: #1F3A5F;
+    --primary-hover: #162E4A;
+    --primary-light: #E7EEF6;
+
+    /* Accent: Research Indigo (#3A3F9E) */
+    --accent: #3A3F9E;
+    --accent-light: #EEF0FF;
+
+    /* Light Mode Neutrals */
+    --background: #FAFAFA;
+    --surface: #FFFFFF;
+    --border: #E5E7EB;
+    --text-primary: #111827;
+    --text-secondary: #4B5563;
+    --muted-text: #6B7280;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* Dark Mode (True Academic Dark) */
+    --primary: #8BB4E8;
+    /* Bright Blue adjusted */
+    --primary-hover: #1F3A5F;
+    /* Muted Blue */
+
+    --accent: #A5B4FC;
+    /* Accent Dark */
+
+    --background: #0F172A;
+    /* Deep Slate */
+    --surface: #111827;
+    --border: #1F2937;
+    --text-primary: #E5E7EB;
+    --text-secondary: #9CA3AF;
+    --muted-text: #6B7280;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}

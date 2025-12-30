@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Process Flow Diagrams - AI Academic Repository System</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+        h2 {
+            color: #667eea;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 5px;
+            font-size: 1.5em;
+            page-break-before: always;
+        }
+        .diagram-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            overflow-x: auto;
+        }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .legend {
+            margin-top: 50px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+        .legend h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .legend-item {
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+        .legend-start { background: #E3F2FD; border-color: #2196F3; }
+        .legend-decision { background: #FFF9C4; border-color: #FBC02D; }
+        .legend-success { background: #C8E6C9; border-color: #4CAF50; }
+        .legend-error { background: #FFCDD2; border-color: #F44336; }
+        .legend-warning { background: #FFF3E0; border-color: #FF9800; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Process Flow Diagrams</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 40px;">
+            Detailed workflow diagrams showing happy paths, decision nodes, and failure handling for all major system processes
+        </p>
+
+        <h2>FLOW 1: User Authentication (Login)</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([User Opens Login Page]) --> EnterCred[User Enters Email & Password]
+    EnterCred --> SendRequest[UI Sends POST /auth/login]
+    SendRequest --> Validate{Validate Credentials}
+    
+    Validate -->|NO| CheckAttempts{Too Many Attempts?}
+    CheckAttempts -->|YES| RateLimit[Show Rate Limit Message]
+    CheckAttempts -->|NO| InvalidCred[Show Error Message]
+    InvalidCred --> CheckVerified{Account Verified?}
+    CheckVerified -->|NO| VerifyPage[Redirect to Verification Page]
+    CheckVerified -->|YES| EnterCred
+    
+    Validate -->|YES| GenerateJWT[Generate JWT Tokens<br/>Access + Refresh]
+    GenerateJWT --> StoreTokens[UI Stores Tokens]
+    StoreTokens --> Redirect[Redirect to Dashboard]
+    Redirect --> End([User Authenticated])
+    
+    RateLimit --> End
+    VerifyPage --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style Validate fill:#FFF9C4
+    style CheckAttempts fill:#FFF9C4
+    style CheckVerified fill:#FFF9C4
+    style GenerateJWT fill:#C8E6C9
+    style InvalidCred fill:#FFCDD2
+    style RateLimit fill:#FFCDD2
+    style VerifyPage fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 2: Role-Based Access Control (RBAC Check)</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([UI Sends Request with JWT]) --> ExtractToken[Extract JWT from Header]
+    ExtractToken --> ValidateToken{Token Valid?}
+    
+    ValidateToken -->|NO| CheckExpired{Token Expired?}
+    CheckExpired -->|YES| RedirectLogin[Redirect to Login]
+    CheckExpired -->|NO| CheckTampered{Token Tampered?}
+    CheckTampered -->|YES| ForceLogout[Force Logout User]
+    CheckTampered -->|NO| InvalidToken[Return 401 Unauthorized]
+    
+    ValidateToken -->|YES| ExtractRole[Extract User Role]
+    ExtractRole --> CheckPermission{Role Authorized?}
+    
+    CheckPermission -->|NO| AccessDenied[Return 403 Forbidden<br/>Access Denied]
+    CheckPermission -->|YES| Proceed[Request Proceeds]
+    Proceed --> End([Request Completed])
+    
+    RedirectLogin --> End
+    ForceLogout --> End
+    InvalidToken --> End
+    AccessDenied --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style ValidateToken fill:#FFF9C4
+    style CheckExpired fill:#FFF9C4
+    style CheckTampered fill:#FFF9C4
+    style CheckPermission fill:#FFF9C4
+    style Proceed fill:#C8E6C9
+    style RedirectLogin fill:#FFCDD2
+    style ForceLogout fill:#FFCDD2
+    style InvalidToken fill:#FFCDD2
+    style AccessDenied fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 3: Project Upload & Processing</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([User Selects PDF File]) --> Submit[User Submits Upload]
+    Submit --> SendUpload[UI Sends Multipart Upload]
+    SendUpload --> ValidateFormat{File Format Valid?}
+    
+    ValidateFormat -->|NO| RejectUpload[Reject Upload<br/>Show Error]
+    ValidateFormat -->|YES| CheckSize{File Size Within Limit?}
+    
+    CheckSize -->|NO| SizeError[Show Size Limit Error]
+    CheckSize -->|YES| SaveMetadata[Save Metadata in DB]
+    SaveMetadata --> StoreFile[Store File in MinIO]
+    
+    StoreFile --> StorageSuccess{Storage Success?}
+    StorageSuccess -->|NO| Rollback[Rollback Metadata<br/>Delete Partial File]
+    StorageSuccess -->|YES| TriggerAI[Trigger AI Processing]
+    
+    TriggerAI --> SetProcessing[Set Status: Processing]
+    SetProcessing --> AIProcess[AI Service Processes Document]
+    
+    AIProcess --> AISuccess{AI Processing Success?}
+    AISuccess -->|NO| SetFailed[Set Status: processing_failed]
+    AISuccess -->|YES| CheckTimeout{Processing Timeout?}
+    
+    CheckTimeout -->|YES| RetryOrNotify[Retry or Notify User]
+    CheckTimeout -->|NO| SetComplete[Set Status: Processed]
+    SetComplete --> NotifyUser[Notify User on Completion]
+    NotifyUser --> End([Upload Complete])
+    
+    RejectUpload --> End
+    SizeError --> End
+    Rollback --> End
+    SetFailed --> End
+    RetryOrNotify --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style ValidateFormat fill:#FFF9C4
+    style CheckSize fill:#FFF9C4
+    style StorageSuccess fill:#FFF9C4
+    style AISuccess fill:#FFF9C4
+    style CheckTimeout fill:#FFF9C4
+    style SetComplete fill:#C8E6C9
+    style NotifyUser fill:#C8E6C9
+    style RejectUpload fill:#FFCDD2
+    style SizeError fill:#FFCDD2
+    style Rollback fill:#FFCDD2
+    style SetFailed fill:#FFCDD2
+    style RetryOrNotify fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 4: Project Status Transition</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([Project Uploaded]) --> SetSubmitted[Status: Submitted]
+    SetSubmitted --> FacultyReview[Faculty Reviews Project]
+    FacultyReview --> SubmitReview[Review Submitted]
+    SubmitReview --> CheckReviews{Enough Reviews Submitted?}
+    
+    CheckReviews -->|NO| UnderReview[Remains: Under Review]
+    UnderReview --> FacultyReview
+    
+    CheckReviews -->|YES| CalculateScore[Calculate Average Score]
+    CalculateScore --> CheckThreshold{Average Score ≥ Threshold?}
+    
+    CheckThreshold -->|NO| CheckConflict{Conflicting Scores?}
+    CheckConflict -->|YES| Escalate[Escalate to Admin]
+    CheckConflict -->|NO| UnderReview
+    
+    CheckThreshold -->|YES| SetPublished[Status: Published]
+    SetPublished --> End([Project Published])
+    
+    Escalate --> AdminAction{Admin Action}
+    AdminAction -->|Approve| SetPublished
+    AdminAction -->|Reject| SetRejected[Status: Rejected]
+    AdminAction -->|Manual Review| UnderReview
+    
+    SetRejected --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style CheckReviews fill:#FFF9C4
+    style CheckThreshold fill:#FFF9C4
+    style CheckConflict fill:#FFF9C4
+    style AdminAction fill:#FFF9C4
+    style SetPublished fill:#C8E6C9
+    style UnderReview fill:#FFF3E0
+    style Escalate fill:#FFCDD2
+    style SetRejected fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 5: Semantic Search</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([User Submits Query]) --> CheckEmpty{Query Empty?}
+    
+    CheckEmpty -->|YES| ValidationError[Show Validation Error]
+    CheckEmpty -->|NO| SendQuery[Backend Receives Query]
+    
+    SendQuery --> GenerateEmbedding[Generate Query Embedding]
+    GenerateEmbedding --> EmbeddingSuccess{Embedding Generation Successful?}
+    
+    EmbeddingSuccess -->|NO| AIServiceDown{AI Service Available?}
+    AIServiceDown -->|NO| FallbackSearch[Fallback to Keyword Search]
+    AIServiceDown -->|YES| RetryEmbedding[Retry Embedding Generation]
+    RetryEmbedding --> GenerateEmbedding
+    
+    EmbeddingSuccess -->|YES| VectorSearch[Execute Vector Search in Elasticsearch]
+    VectorSearch --> RankResults[Rank Results]
+    RankResults --> CheckResults{Results Found?}
+    
+    CheckResults -->|NO| NoResults[Display: No Results Found]
+    CheckResults -->|YES| DisplayResults[UI Displays Results]
+    DisplayResults --> End([Search Complete])
+    
+    ValidationError --> End
+    FallbackSearch --> DisplayResults
+    NoResults --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style CheckEmpty fill:#FFF9C4
+    style EmbeddingSuccess fill:#FFF9C4
+    style AIServiceDown fill:#FFF9C4
+    style CheckResults fill:#FFF9C4
+    style DisplayResults fill:#C8E6C9
+    style ValidationError fill:#FFCDD2
+    style FallbackSearch fill:#FFF3E0
+    style NoResults fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 6: RAG-Based Chatbot Query</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([User Asks Question]) --> SendQuestion[UI Sends Question to Backend]
+    SendQuestion --> RetrieveContext[Retrieve Relevant Context from Elasticsearch]
+    RetrieveContext --> CheckContext{Relevant Context Found?}
+    
+    CheckContext -->|NO| InformUser[Inform User: No Context Available]
+    CheckContext -->|YES| ConstructPrompt[Construct Prompt with Context]
+    
+    ConstructPrompt --> CheckPromptSize{Prompt Size OK?}
+    CheckPromptSize -->|NO| TruncateContext[Truncate Context]
+    TruncateContext --> ConstructPrompt
+    
+    CheckPromptSize -->|YES| CallLLM[Call DeepSeek LLM]
+    CallLLM --> CheckLLMResponse{LLM Response Valid?}
+    
+    CheckLLMResponse -->|NO| CheckTimeout{LLM Timeout?}
+    CheckTimeout -->|YES| RetryOrError[Retry or Show Error Message]
+    CheckTimeout -->|NO| InvalidResponse[Handle Invalid Response]
+    
+    CheckLLMResponse -->|YES| AttachCitations[Attach Citations and Sources]
+    AttachCitations --> DisplayResponse[UI Displays Response]
+    DisplayResponse --> End([Query Complete])
+    
+    InformUser --> End
+    RetryOrError --> End
+    InvalidResponse --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style CheckContext fill:#FFF9C4
+    style CheckPromptSize fill:#FFF9C4
+    style CheckLLMResponse fill:#FFF9C4
+    style CheckTimeout fill:#FFF9C4
+    style DisplayResponse fill:#C8E6C9
+    style InformUser fill:#FFCDD2
+    style RetryOrError fill:#FFCDD2
+    style InvalidResponse fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 7: Peer Review Submission</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([Faculty Opens Assigned Project]) --> ViewProject[View Project Details]
+    ViewProject --> SubmitReview[Submit Score & Comments]
+    SubmitReview --> ValidateReviewer{User Authorized Reviewer?}
+    
+    ValidateReviewer -->|NO| AccessDenied[Access Denied: 403]
+    ValidateReviewer -->|YES| CheckDuplicate{Already Reviewed?}
+    
+    CheckDuplicate -->|YES| RejectSubmission[Reject: Duplicate Review]
+    CheckDuplicate -->|NO| SaveReview[Save Review to Database]
+    
+    SaveReview --> CheckConcurrent{Concurrent Update?}
+    CheckConcurrent -->|YES| RetryLock[Retry with Optimistic Lock]
+    RetryLock --> SaveReview
+    
+    CheckConcurrent -->|NO| UpdateStatus[Update Project Status if Needed]
+    UpdateStatus --> End([Review Submitted])
+    
+    AccessDenied --> End
+    RejectSubmission --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style ValidateReviewer fill:#FFF9C4
+    style CheckDuplicate fill:#FFF9C4
+    style CheckConcurrent fill:#FFF9C4
+    style UpdateStatus fill:#C8E6C9
+    style AccessDenied fill:#FFCDD2
+    style RejectSubmission fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 8: Comment & Discussion</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([User Posts Comment]) --> CheckAuth{User Authenticated?}
+    
+    CheckAuth -->|NO| CheckSession{Session Expired?}
+    CheckSession -->|YES| RedirectLogin[Redirect to Login]
+    CheckSession -->|NO| AuthError[Authentication Error]
+    
+    CheckAuth -->|YES| ValidateContent[Validate Comment Content]
+    ValidateContent --> CheckOffensive{Offensive Content?}
+    
+    CheckOffensive -->|YES| RejectComment[Reject Comment]
+    CheckOffensive -->|NO| StoreComment[Store Comment in Database]
+    
+    StoreComment --> UpdateThread[UI Updates Thread]
+    UpdateThread --> End([Comment Posted])
+    
+    RedirectLogin --> End
+    AuthError --> End
+    RejectComment --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style CheckAuth fill:#FFF9C4
+    style CheckSession fill:#FFF9C4
+    style CheckOffensive fill:#FFF9C4
+    style UpdateThread fill:#C8E6C9
+    style RedirectLogin fill:#FFCDD2
+    style AuthError fill:#FFCDD2
+    style RejectComment fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 9: Plagiarism Detection</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([Trigger Plagiarism Check]) --> CheckAIService{AI Service Available?}
+    
+    CheckAIService -->|NO| RetryLater[Mark for Retry Later]
+    CheckAIService -->|YES| ExecuteMinHash[Execute MinHash Fingerprinting]
+    
+    ExecuteMinHash --> ShortlistCandidates[Shortlist Potential Matches]
+    ShortlistCandidates --> SemanticCompare[Semantic Comparison with Embeddings]
+    SemanticCompare --> CheckPartial{Partial Comparison?}
+    
+    CheckPartial -->|YES| MarkIncomplete[Mark Report as Incomplete]
+    CheckPartial -->|NO| CalculateSimilarity[Calculate Similarity Score]
+    
+    CalculateSimilarity --> CheckThreshold{Similarity Above Threshold?}
+    CheckThreshold -->|YES| FlagPlagiarism[Flag as Potential Plagiarism]
+    CheckThreshold -->|NO| NoPlagiarism[No Plagiarism Detected]
+    
+    FlagPlagiarism --> GenerateReport[Generate Plagiarism Report]
+    GenerateReport --> CheckAccess{User Authorized?}
+    
+    CheckAccess -->|NO| HideReport[Hide Report from User]
+    CheckAccess -->|YES| StoreReport[Store Report & Link to Project]
+    
+    StoreReport --> End([Plagiarism Check Complete])
+    RetryLater --> End
+    MarkIncomplete --> End
+    NoPlagiarism --> End
+    HideReport --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style CheckAIService fill:#FFF9C4
+    style CheckPartial fill:#FFF9C4
+    style CheckThreshold fill:#FFF9C4
+    style CheckAccess fill:#FFF9C4
+    style StoreReport fill:#C8E6C9
+    style RetryLater fill:#FFCDD2
+    style MarkIncomplete fill:#FFF3E0
+    style HideReport fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 10: Project Download</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([User Requests Download]) --> CheckPermission{User Authorized?}
+    
+    CheckPermission -->|NO| AccessDenied[Access Denied: 403]
+    CheckPermission -->|YES| CheckFileExists{File Exists in MinIO?}
+    
+    CheckFileExists -->|NO| FileMissing[File Missing Error]
+    FileMissing --> AlertAdmin[Alert Administrator]
+    
+    CheckFileExists -->|YES| GenerateURL[Generate Presigned URL]
+    GenerateURL --> DownloadFile[File Downloaded]
+    DownloadFile --> End([Download Complete])
+    
+    AccessDenied --> End
+    AlertAdmin --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style CheckPermission fill:#FFF9C4
+    style CheckFileExists fill:#FFF9C4
+    style DownloadFile fill:#C8E6C9
+    style AccessDenied fill:#FFCDD2
+    style FileMissing fill:#FFCDD2
+    style AlertAdmin fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 11: Admin Moderation</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([Admin Reviews Flagged Project]) --> ViewProject[View Project Details]
+    ViewProject --> SelectAction[Select Action: Approve/Reject/Reprocess]
+    SelectAction --> ValidateAction{Action Allowed?}
+    
+    ValidateAction -->|NO| RejectAction[Reject Invalid Action]
+    ValidateAction -->|YES| CheckConcurrent{Concurrent Change?}
+    
+    CheckConcurrent -->|YES| ReloadData[Reload Project Data]
+    ReloadData --> ViewProject
+    
+    CheckConcurrent -->|NO| ExecuteAction[Execute Selected Action]
+    ExecuteAction --> UpdateState[Update System State]
+    UpdateState --> RecordAudit[Record Audit Log]
+    RecordAudit --> End([Moderation Complete])
+    
+    RejectAction --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style ValidateAction fill:#FFF9C4
+    style CheckConcurrent fill:#FFF9C4
+    style RecordAudit fill:#C8E6C9
+    style RejectAction fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 12: Token Refresh</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([Access Token Expires]) --> DetectExpiry[UI Detects Token Expiry]
+    DetectExpiry --> SendRefresh[UI Sends Refresh Token]
+    SendRefresh --> ValidateRefresh{Refresh Token Valid?}
+    
+    ValidateRefresh -->|NO| CheckRevoked{Token Revoked?}
+    CheckRevoked -->|YES| LogoutUser[Logout User]
+    CheckRevoked -->|NO| CheckExpired{Refresh Token Expired?}
+    
+    CheckExpired -->|YES| LoginRequired[Require User Login]
+    CheckExpired -->|NO| InvalidToken[Invalid Token Error]
+    
+    ValidateRefresh -->|YES| IssueTokens[Issue New Access & Refresh Tokens]
+    IssueTokens --> UpdateTokens[UI Updates Stored Tokens]
+    UpdateTokens --> ContinueSession[Continue User Session]
+    ContinueSession --> End([Session Refreshed])
+    
+    LogoutUser --> End
+    LoginRequired --> End
+    InvalidToken --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style ValidateRefresh fill:#FFF9C4
+    style CheckRevoked fill:#FFF9C4
+    style CheckExpired fill:#FFF9C4
+    style ContinueSession fill:#C8E6C9
+    style LogoutUser fill:#FFCDD2
+    style LoginRequired fill:#FFCDD2
+    style InvalidToken fill:#FFCDD2
+            </div>
+        </div>
+
+        <h2>FLOW 13: System Failure & Recovery (Global)</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([Any UI Request to Backend]) --> CheckService{Service Available?}
+    
+    CheckService -->|NO| CheckTransient{Transient Failure?}
+    CheckTransient -->|YES| RetryRequest[Retry Request]
+    RetryRequest --> CheckRetries{Retry Allowed?}
+    
+    CheckRetries -->|NO| ShowError[Show Error Message]
+    CheckRetries -->|YES| CheckService
+    
+    CheckTransient -->|NO| CheckPersistent{Persistent Failure?}
+    CheckPersistent -->|YES| MaintenancePage[Show Maintenance Page]
+    
+    CheckService -->|YES| ProcessRequest[Process Request]
+    ProcessRequest --> CheckPartial{Partial Success?}
+    
+    CheckPartial -->|YES| CompensatingAction[Execute Compensating Action]
+    CompensatingAction --> CheckRecovery{Recovery Successful?}
+    
+    CheckRecovery -->|YES| CompleteRequest[Complete Request]
+    CheckRecovery -->|NO| Rollback[Rollback Transaction]
+    
+    CheckPartial -->|NO| CompleteRequest
+    CompleteRequest --> End([Request Handled])
+    
+    ShowError --> End
+    MaintenancePage --> End
+    Rollback --> End
+    
+    style Start fill:#E3F2FD
+    style End fill:#E3F2FD
+    style CheckService fill:#FFF9C4
+    style CheckTransient fill:#FFF9C4
+    style CheckRetries fill:#FFF9C4
+    style CheckPersistent fill:#FFF9C4
+    style CheckPartial fill:#FFF9C4
+    style CheckRecovery fill:#FFF9C4
+    style CompleteRequest fill:#C8E6C9
+    style ShowError fill:#FFCDD2
+    style MaintenancePage fill:#FFCDD2
+    style Rollback fill:#FFCDD2
+            </div>
+        </div>
+
+        <div class="legend">
+            <h3>Color & Shape Legend</h3>
+            <div class="legend-grid">
+                <div class="legend-item legend-start">
+                    <strong>Start/End Nodes</strong><br>
+                    Light Blue - Rounded Rectangle
+                </div>
+                <div class="legend-item legend-decision">
+                    <strong>Decision Nodes</strong><br>
+                    Light Yellow - Diamond (Rhombus)
+                </div>
+                <div class="legend-item legend-success">
+                    <strong>Success Steps</strong><br>
+                    Light Green - Rectangle
+                </div>
+                <div class="legend-item legend-error">
+                    <strong>Error/Failure Paths</strong><br>
+                    Light Red - Rectangle
+                </div>
+                <div class="legend-item legend-warning">
+                    <strong>Warning/Retry Paths</strong><br>
+                    Light Orange - Rectangle
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

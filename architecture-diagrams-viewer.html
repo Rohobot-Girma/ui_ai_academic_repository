@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Architecture Diagrams</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            themeVariables: {
+                primaryColor: '#61dafb',
+                primaryTextColor: '#000',
+                primaryBorderColor: '#7C0000',
+                lineColor: '#F8B229',
+                secondaryColor: '#006100',
+                tertiaryColor: '#fff'
+            }
+        });
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+        h2 {
+            color: #667eea;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 5px;
+            font-size: 1.5em;
+        }
+        .diagram-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            overflow-x: auto;
+        }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .summary {
+            margin-top: 50px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+        .summary h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .summary ul {
+            line-height: 1.8;
+        }
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .tech-card {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .tech-card h4 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .tech-card ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏗️ System Architecture Diagrams</h1>
+
+        <h2>1. High-Level System Architecture</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+graph TB
+    subgraph "Presentation Layer"
+        UI[React.js Frontend<br/>- Real-time Search<br/>- Interactive Components<br/>- State Management]
+    end
+    
+    subgraph "Application Layer"
+        API[NestJS Backend API<br/>- Authentication & RBAC<br/>- Project Management<br/>- API Gateway]
+        gRPC[gRPC Services<br/>- Type-safe Communication<br/>- Low-latency Exchange]
+    end
+    
+    subgraph "Data Layer"
+        PG[(PostgreSQL<br/>- Users<br/>- Metadata<br/>- Reviews)]
+        ES[(Elasticsearch<br/>- Full-text Search<br/>- Vector Embeddings<br/>- Semantic Index)]
+    end
+    
+    subgraph "AI Service Layer"
+        AIService[Python AI Microservice]
+        LLM[DeepSeek LLM<br/>- Fine-tuned<br/>- Local Deployment]
+        Embed[Sentence Transformers<br/>- Document Embeddings<br/>- Similarity Search]
+        RAG[RAG Pipeline<br/>- Context Retrieval<br/>- Augmented Generation]
+        Plag[Plagiarism Detection<br/>- Cosine Similarity<br/>- MinHash Fingerprinting]
+    end
+    
+    UI -->|REST API| API
+    API -->|gRPC| gRPC
+    API -->|SQL Queries| PG
+    API -->|Search Queries| ES
+    gRPC -->|Document Processing| AIService
+    AIService --> LLM
+    AIService --> Embed
+    AIService --> RAG
+    AIService --> Plag
+    RAG -->|Vector Search| ES
+    Embed -->|Store Embeddings| ES
+    Plag -->|Similarity Check| ES
+    
+    style UI fill:#61dafb
+    style API fill:#e0234e
+    style PG fill:#E3F2FD
+    style ES fill:#E0F2F1
+    style AIService fill:#3776ab
+    style LLM fill:#ff6b6b
+    style Embed fill:#4ecdc4
+    style RAG fill:#95e1d3
+    style Plag fill:#f38181
+            </div>
+        </div>
+
+        <h2>2. Component Interaction Diagram</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+sequenceDiagram
+    participant User
+    participant React as React Frontend
+    participant NestJS as NestJS API
+    participant PostgreSQL as PostgreSQL
+    participant Elasticsearch as Elasticsearch
+    participant gRPC as gRPC Service
+    participant AI as AI Microservice
+    participant LLM as DeepSeek LLM
+    
+    User->>React: Search Query
+    React->>NestJS: HTTP Request
+    NestJS->>PostgreSQL: Query Metadata
+    PostgreSQL-->>NestJS: Metadata Results
+    NestJS->>Elasticsearch: Full-text Search
+    Elasticsearch-->>NestJS: Search Results
+    
+    alt Semantic Search Required
+        NestJS->>gRPC: Semantic Search Request
+        gRPC->>AI: Process Query
+        AI->>Elasticsearch: Vector Similarity Search
+        Elasticsearch-->>AI: Relevant Chunks
+        AI->>RAG: Retrieve & Augment
+        RAG->>LLM: Generate Response
+        LLM-->>RAG: Contextual Answer
+        RAG-->>AI: Final Response
+        AI-->>gRPC: Search Results
+        gRPC-->>NestJS: Enhanced Results
+    end
+    
+    NestJS-->>React: Combined Results
+    React-->>User: Display Results
+    
+    User->>React: Submit Document
+    React->>NestJS: Upload Request
+    NestJS->>gRPC: Process Document
+    gRPC->>AI: Document Processing
+    AI->>Embed: Generate Embeddings
+    Embed-->>AI: Document Vectors
+    AI->>Plag: Check Plagiarism
+    Plag->>Elasticsearch: Similarity Search
+    Elasticsearch-->>Plag: Similar Documents
+    Plag-->>AI: Plagiarism Report
+    AI->>Elasticsearch: Store Embeddings
+    AI-->>gRPC: Processing Complete
+    gRPC-->>NestJS: Results
+    NestJS->>PostgreSQL: Store Metadata
+    NestJS-->>React: Success Response
+            </div>
+        </div>
+
+        <h2>3. Data Flow Architecture</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    subgraph "Input Sources"
+        UserInput[User Input<br/>- Search Queries<br/>- Document Uploads<br/>- Comments/Ratings]
+    end
+    
+    subgraph "Processing Pipeline"
+        Auth[Authentication &<br/>Authorization RBAC]
+        Validation[Input Validation<br/>& Sanitization]
+        Router[Request Router]
+    end
+    
+    subgraph "Data Operations"
+        CRUD[CRUD Operations]
+        SearchOps[Search Operations]
+        VectorOps[Vector Operations]
+    end
+    
+    subgraph "Storage"
+        Structured[(PostgreSQL<br/>Structured Data)]
+        Unstructured[(Elasticsearch<br/>Unstructured + Vectors)]
+    end
+    
+    subgraph "AI Processing"
+        EmbedGen[Embedding Generation]
+        SemanticSearch[Semantic Search]
+        RAGProcess[RAG Processing]
+        PlagCheck[Plagiarism Check]
+    end
+    
+    subgraph "Output"
+        Response[API Response]
+        UIUpdate[UI Update]
+    end
+    
+    UserInput --> Auth
+    Auth --> Validation
+    Validation --> Router
+    
+    Router -->|Metadata| CRUD
+    Router -->|Search| SearchOps
+    Router -->|AI Tasks| VectorOps
+    
+    CRUD --> Structured
+    SearchOps --> Unstructured
+    VectorOps --> EmbedGen
+    
+    EmbedGen --> SemanticSearch
+    SemanticSearch --> RAGProcess
+    RAGProcess --> Unstructured
+    VectorOps --> PlagCheck
+    PlagCheck --> Unstructured
+    
+    Structured --> Response
+    Unstructured --> Response
+    RAGProcess --> Response
+    PlagCheck --> Response
+    
+    Response --> UIUpdate
+    
+    style UserInput fill:#e8f4f8
+    style Structured fill:#E3F2FD
+    style Unstructured fill:#E0F2F1
+    style EmbedGen fill:#4ecdc4
+    style RAGProcess fill:#95e1d3
+    style PlagCheck fill:#f38181
+            </div>
+        </div>
+
+        <h2>4. AI Service Layer Detailed Architecture</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+graph TB
+    subgraph "AI Service Layer - Python Microservice"
+        subgraph "API Gateway"
+            gRPCGateway[gRPC Gateway<br/>- Request Handler<br/>- Type Validation]
+        end
+        
+        subgraph "Core Services"
+            DocProcessor[Document Processor<br/>- Text Extraction<br/>- Chunking<br/>- Preprocessing]
+            EmbedService[Embedding Service<br/>- Sentence Transformers<br/>- all-MiniLM-L6-v2<br/>- Vector Generation]
+            RAGService[RAG Service<br/>- Context Retrieval<br/>- Prompt Engineering<br/>- Response Generation]
+            PlagService[Plagiarism Service<br/>- Cosine Similarity<br/>- MinHash Fingerprinting<br/>- Similarity Scoring]
+        end
+        
+        subgraph "LLM Integration"
+            LLMClient[DeepSeek LLM Client<br/>- Local Deployment<br/>- Fine-tuned Model<br/>- Academic Text Comprehension]
+            PromptEngine[Prompt Engineering<br/>- Context Assembly<br/>- Query Optimization]
+        end
+        
+        subgraph "Vector Operations"
+            VectorDB[Vector Store Interface<br/>- Elasticsearch Integration<br/>- Similarity Search<br/>- Embedding Storage]
+        end
+        
+        subgraph "Output Processing"
+            ResponseBuilder[Response Builder<br/>- Result Aggregation<br/>- Format Conversion<br/>- Confidence Scoring]
+        end
+    end
+    
+    subgraph "External Services"
+        ES[(Elasticsearch<br/>Vector Store)]
+    end
+    
+    gRPCGateway --> DocProcessor
+    DocProcessor --> EmbedService
+    DocProcessor --> PlagService
+    
+    EmbedService --> VectorDB
+    VectorDB --> ES
+    
+    RAGService --> VectorDB
+    RAGService --> PromptEngine
+    PromptEngine --> LLMClient
+    LLMClient --> RAGService
+    
+    PlagService --> VectorDB
+    PlagService --> EmbedService
+    
+    EmbedService --> ResponseBuilder
+    RAGService --> ResponseBuilder
+    PlagService --> ResponseBuilder
+    ResponseBuilder --> gRPCGateway
+    
+    style gRPCGateway fill:#3776ab
+    style LLMClient fill:#ff6b6b
+    style EmbedService fill:#4ecdc4
+    style RAGService fill:#95e1d3
+    style PlagService fill:#f38181
+    style ES fill:#E0F2F1
+            </div>
+        </div>
+
+        <h2>5. Security & Authentication Flow</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+graph LR
+    subgraph "Client"
+        Browser[Browser]
+    end
+    
+    subgraph "Presentation Layer"
+        React[React App]
+    end
+    
+    subgraph "Application Layer"
+        AuthAPI[Auth API<br/>NestJS]
+        RBAC[RBAC Middleware<br/>Role-based Access Control]
+        JWT[JWT Token Manager]
+    end
+    
+    subgraph "Data Layer"
+        UserDB[(PostgreSQL<br/>User Credentials<br/>& Roles)]
+    end
+    
+    Browser -->|HTTPS| React
+    React -->|Login Request| AuthAPI
+    AuthAPI -->|Validate Credentials| UserDB
+    UserDB -->|User Data| AuthAPI
+    AuthAPI -->|Generate Token| JWT
+    JWT -->|Return Token| React
+    React -->|Store Token| Browser
+    
+    Browser -->|API Request + Token| React
+    React -->|Forward Request| RBAC
+    RBAC -->|Validate Token| JWT
+    RBAC -->|Check Permissions| UserDB
+    RBAC -->|Authorized Request| AuthAPI
+    
+    style Browser fill:#e8f4f8
+    style React fill:#61dafb
+    style AuthAPI fill:#e0234e
+    style RBAC fill:#ffa500
+    style JWT fill:#9b59b6
+    style UserDB fill:#E3F2FD
+            </div>
+        </div>
+
+        <h2>6. Microservices Communication Architecture</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+graph TB
+    subgraph "Frontend Services"
+        ReactUI[React Frontend]
+    end
+    
+    subgraph "Backend Services - NestJS"
+        APIGateway[API Gateway<br/>NestJS]
+        AuthService[Auth Service]
+        ProjectService[Project Service]
+        ReviewService[Review Service]
+        MetadataService[Metadata Service]
+    end
+    
+    subgraph "AI Services - Python"
+        AIGateway[AI Gateway<br/>gRPC]
+        DocAIService[Document AI Service]
+        SearchAIService[Semantic Search Service]
+        PlagAIService[Plagiarism Service]
+    end
+    
+    subgraph "Data Services"
+        PostgreSQL[(PostgreSQL)]
+        Elasticsearch[(Elasticsearch)]
+    end
+    
+    ReactUI -->|REST/HTTP| APIGateway
+    APIGateway --> AuthService
+    APIGateway --> ProjectService
+    APIGateway --> ReviewService
+    APIGateway --> MetadataService
+    
+    AuthService --> PostgreSQL
+    ProjectService --> PostgreSQL
+    ReviewService --> PostgreSQL
+    MetadataService --> PostgreSQL
+    
+    ProjectService -->|gRPC| AIGateway
+    MetadataService -->|gRPC| AIGateway
+    
+    AIGateway --> DocAIService
+    AIGateway --> SearchAIService
+    AIGateway --> PlagAIService
+    
+    DocAIService --> Elasticsearch
+    SearchAIService --> Elasticsearch
+    PlagAIService --> Elasticsearch
+    
+    style ReactUI fill:#61dafb
+    style APIGateway fill:#e0234e
+    style AIGateway fill:#3776ab
+    style PostgreSQL fill:#E3F2FD
+    style Elasticsearch fill:#E0F2F1
+            </div>
+        </div>
+
+        <h2>7. RAG Pipeline Detailed Flow</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([User Query]) --> QueryProcess[Query Processing<br/>- Tokenization<br/>- Normalization]
+    
+    QueryProcess --> QueryEmbed[Generate Query Embedding<br/>Sentence Transformers]
+    
+    QueryEmbed --> VectorSearch[Vector Similarity Search<br/>Elasticsearch]
+    
+    VectorSearch --> Retrieve[Retrieve Top-K<br/>Document Chunks]
+    
+    Retrieve --> Rank[Re-rank Results<br/>Relevance Scoring]
+    
+    Rank --> ContextBuild[Build Context<br/>- Assemble Chunks<br/>- Add Metadata]
+    
+    ContextBuild --> PromptBuild[Build Prompt<br/>- System Instructions<br/>- Context Injection<br/>- User Query]
+    
+    PromptBuild --> LLMCall[Call DeepSeek LLM<br/>- Local Inference<br/>- Context-aware Generation]
+    
+    LLMCall --> ResponseGen[Generate Response<br/>- Answer Generation<br/>- Citation Extraction]
+    
+    ResponseGen --> PostProcess[Post-processing<br/>- Format Response<br/>- Add Sources<br/>- Confidence Score]
+    
+    PostProcess --> Return([Return to User])
+    
+    style QueryEmbed fill:#4ecdc4
+    style VectorSearch fill:#E0F2F1
+    style LLMCall fill:#ff6b6b
+    style ResponseGen fill:#95e1d3
+            </div>
+        </div>
+
+        <h2>8. Plagiarism Detection Pipeline</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([Document Submission]) --> Extract[Text Extraction<br/>- Parse Document<br/>- Extract Text Content]
+    
+    Extract --> Preprocess[Preprocessing<br/>- Normalization<br/>- Tokenization<br/>- Stop Word Removal]
+    
+    Preprocess --> Parallel{Parallel Processing}
+    
+    Parallel -->|Path 1| EmbedGen[Generate Embeddings<br/>Sentence Transformers]
+    Parallel -->|Path 2| Fingerprint[Generate MinHash<br/>Fingerprints]
+    
+    EmbedGen --> CosineSim[Cosine Similarity<br/>Vector Comparison]
+    Fingerprint --> MinHashSim[MinHash Similarity<br/>Jaccard Index]
+    
+    CosineSim --> SearchES1[Search Elasticsearch<br/>Vector Similarity]
+    MinHashSim --> SearchES2[Search Elasticsearch<br/>Fingerprint Matching]
+    
+    SearchES1 --> CandidateDocs1[Candidate Documents]
+    SearchES2 --> CandidateDocs2[Candidate Documents]
+    
+    CandidateDocs1 --> Merge[Merge Results<br/>Deduplication]
+    CandidateDocs2 --> Merge
+    
+    Merge --> DetailedAnalysis[Detailed Analysis<br/>- N-gram Comparison<br/>- Sentence-level Matching]
+    
+    DetailedAnalysis --> Scoring[Generate Similarity Score<br/>- Weighted Combination<br/>- Confidence Metrics]
+    
+    Scoring --> Report[Generate Report<br/>- Matched Sections<br/>- Source Attribution<br/>- Similarity Percentage]
+    
+    Report --> Return([Return Plagiarism Report])
+    
+    style EmbedGen fill:#4ecdc4
+    style Fingerprint fill:#f39c12
+    style CosineSim fill:#3498db
+    style MinHashSim fill:#9b59b6
+    style Scoring fill:#e74c3c
+    style Report fill:#f38181
+            </div>
+        </div>
+
+        <div class="summary">
+            <h3>Architecture Summary</h3>
+            
+            <div class="tech-stack">
+                <div class="tech-card">
+                    <h4>Frontend</h4>
+                    <ul>
+                        <li>React.js with component-based architecture</li>
+                        <li>Real-time state management</li>
+                        <li>Responsive UI components</li>
+                    </ul>
+                </div>
+                
+                <div class="tech-card">
+                    <h4>Backend</h4>
+                    <ul>
+                        <li>NestJS (Node.js/TypeScript)</li>
+                        <li>gRPC for microservice communication</li>
+                        <li>RESTful API for frontend communication</li>
+                    </ul>
+                </div>
+                
+                <div class="tech-card">
+                    <h4>Data Storage</h4>
+                    <ul>
+                        <li>PostgreSQL for structured data</li>
+                        <li>Elasticsearch for search and vector storage</li>
+                    </ul>
+                </div>
+                
+                <div class="tech-card">
+                    <h4>AI Services</h4>
+                    <ul>
+                        <li>Python-based microservice</li>
+                        <li>DeepSeek LLM (local deployment)</li>
+                        <li>Sentence Transformers (all-MiniLM-L6-v2)</li>
+                        <li>RAG pipeline for context-aware responses</li>
+                        <li>Plagiarism detection with dual approach</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h3>Key Design Principles</h3>
+            <ul>
+                <li><strong>Separation of Concerns:</strong> Clear layer separation with defined responsibilities</li>
+                <li><strong>Microservices Architecture:</strong> Independent, scalable services</li>
+                <li><strong>Type Safety:</strong> gRPC ensures type-safe inter-service communication</li>
+                <li><strong>Low Latency:</strong> Optimized for real-time AI inference and search</li>
+                <li><strong>Data Privacy:</strong> Local LLM deployment ensures sensitive data stays on-premises</li>
+                <li><strong>Hybrid Search:</strong> Combines keyword and semantic search capabilities</li>
+                <li><strong>Academic Integrity:</strong> Comprehensive plagiarism detection system</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,26 @@
+{
+  "name": "architecture-diagrams-export",
+  "version": "1.0.0",
+  "description": "Export system architecture diagrams to various formats",
+  "scripts": {
+    "export": "node export-diagrams.js",
+    "install-cli": "npm install -g @mermaid-js/mermaid-cli"
+  },
+  "keywords": [
+    "mermaid",
+    "diagrams",
+    "architecture"
+  ],
+  "author": "",
+  "license": "MIT"
+}
+
+
+
+
+
+
+
+
+
+
